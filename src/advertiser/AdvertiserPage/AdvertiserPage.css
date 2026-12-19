@@ -1,0 +1,157 @@
+.zead-role-hero {
+  background:
+    radial-gradient(circle at 12% 0%, rgba(59, 108, 245, 0.2), transparent 55%),
+    radial-gradient(circle at 90% 100%, rgba(203, 178, 121, 0.14), transparent 50%),
+    #121521;
+  border: 1px solid rgba(59, 108, 245, 0.35);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+.zead-ad-panel {
+  position: relative;
+  overflow: hidden;
+  background: rgba(18, 21, 33, 0.94);
+  border: 1px solid rgba(203, 178, 121, 0.28);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55);
+}
+
+.zead-ad-panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #3b6cf5 0%, #cbb279 50%, #3b6cf5 100%);
+}
+
+.zead-ad-input {
+  background: rgba(11, 12, 18, 0.85);
+  border: 1px solid rgba(147, 157, 178, 0.25);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.zead-ad-input:focus {
+  outline: none;
+  border-color: #3b6cf5;
+  box-shadow: 0 0 0 3px rgba(59, 108, 245, 0.22);
+}
+
+.zead-dropzone {
+  background: rgba(11, 12, 18, 0.65);
+  border: 1px dashed rgba(203, 178, 121, 0.38);
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.zead-dropzone:hover {
+  border-color: rgba(59, 108, 245, 0.75);
+  background: rgba(24, 28, 44, 0.75);
+}
+
+.zead-ad-card {
+  background: rgba(18, 21, 33, 0.94);
+  border: 1px solid rgba(30, 37, 64, 0.95);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+
+.zead-ad-card:hover {
+  border-color: rgba(203, 178, 121, 0.45);
+  transform: translateY(-2px);
+}
+
+.zead-video-stage {
+  background:
+    radial-gradient(circle at 50% 40%, rgba(59, 108, 245, 0.14), rgba(11, 12, 18, 0.96));
+  border-bottom: 1px solid rgba(30, 37, 64, 0.95);
+}
+
+.zead-upload-submit {
+  background: linear-gradient(135deg, #3b6cf5 0%, #274fd0 100%);
+  box-shadow: 0 10px 24px rgba(59, 108, 245, 0.32);
+  transition: filter 0.16s ease, transform 0.12s ease;
+}
+
+.zead-upload-submit:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.zead-upload-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* macOS Finder-inspired View Mode Switcher */
+.zead-view-segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 0.7rem;
+  background: rgba(18, 21, 33, 0.95);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.zead-view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #939db2;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.zead-view-btn:hover {
+  color: #f3f6fc;
+}
+
+.zead-view-btn--active {
+  background: rgba(59, 108, 245, 0.24);
+  color: #f3f6fc;
+  box-shadow: inset 0 0 0 1px rgba(59, 108, 245, 0.55);
+}
+
+/* List View Shell */
+.zead-list-shell {
+  background: rgba(18, 21, 33, 0.94);
+  border: 1px solid rgba(30, 37, 64, 0.95);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+}
+
+.zead-list-header {
+  background: rgba(11, 12, 18, 0.72);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.zead-list-row {
+  border-top: 1px solid rgba(148, 163, 184, 0.08);
+  transition: background-color 0.14s ease;
+}
+
+.zead-list-row:first-child {
+  border-top: none;
+}
+
+.zead-list-row:hover {
+  background: rgba(24, 28, 44, 0.68);
+}
+
+/* Theatre Selector Pill Cards */
+.zead-theatre-option {
+  background: rgba(11, 12, 18, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.zead-theatre-option:hover {
+  border-color: rgba(203, 178, 121, 0.45);
+}
+
+.zead-theatre-option--selected {
+  background: rgba(59, 108, 245, 0.16);
+  border-color: rgba(59, 108, 245, 0.75);
+  box-shadow: 0 6px 16px rgba(59, 108, 245, 0.18);
+}

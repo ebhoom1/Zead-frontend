@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450">
+  <defs>
+    <radialGradient id="vc-bg" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#5c1122"/>
+      <stop offset="55%" stop-color="#220810"/>
+      <stop offset="100%" stop-color="#09080c"/>
+    </radialGradient>
+  </defs>
+  <rect width="300" height="450" fill="url(#vc-bg)"/>
+  <circle cx="150" cy="185" r="95" fill="none" stroke="#cbb279" stroke-width="1.5" opacity="0.55"/>
+  <polygon points="150,80 198,185 150,290 102,185" fill="#09080c" stroke="#e11d48" stroke-width="2"/>
+  <polygon points="150,112 178,185 150,258 122,185" fill="#e11d48" opacity="0.25"/>
+  <text x="150" y="54" text-anchor="middle" fill="#fda4af" font-family="system-ui, sans-serif" font-size="10" letter-spacing="5">LIMITED SERIES</text>
+  <text x="150" y="356" text-anchor="middle" fill="#f3f6fc" font-family="Georgia, serif" font-weight="700" font-size="26" letter-spacing="4">VELVET</text>
+  <text x="150" y="388" text-anchor="middle" fill="#cbb279" font-family="Georgia, serif" font-size="20" letter-spacing="6">CIPHER</text>
+  <text x="150" y="424" text-anchor="middle" fill="#939db2" font-family="system-ui, sans-serif" font-size="9" letter-spacing="3">TRUST NO ONE IN VIENNA</text>
+</svg>

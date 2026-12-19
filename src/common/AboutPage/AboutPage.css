@@ -1,0 +1,10 @@
+.zead-swatch-card {
+  background: linear-gradient(180deg, rgba(24, 28, 44, 0.9), rgba(18, 21, 33, 0.95));
+  border: 1px solid rgba(30, 37, 64, 0.95);
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+.zead-swatch-card:hover {
+  border-color: rgba(203, 178, 121, 0.45);
+  transform: translateY(-2px);
+}

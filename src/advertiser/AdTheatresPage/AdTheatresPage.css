@@ -1,0 +1,70 @@
+.zead-adtheatres-card {
+  background: rgba(18, 21, 33, 0.94);
+  border: 1px solid rgba(30, 37, 64, 0.95);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+}
+
+.zead-dropdown-trigger {
+  background: rgba(11, 12, 18, 0.9);
+  border: 1px solid rgba(203, 178, 121, 0.35);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.zead-dropdown-trigger:hover,
+.zead-dropdown-trigger--open {
+  border-color: #3b6cf5;
+  box-shadow: 0 0 0 3px rgba(59, 108, 245, 0.22);
+}
+
+.zead-dropdown-menu {
+  background: #10131e;
+  border: 1px solid rgba(203, 178, 121, 0.32);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+}
+
+.zead-dropdown-option {
+  border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+  transition: background-color 0.14s ease;
+}
+
+.zead-dropdown-option:last-child {
+  border-bottom: none;
+}
+
+.zead-dropdown-option:hover {
+  background: rgba(59, 108, 245, 0.16);
+}
+
+.zead-dropdown-option--selected {
+  background: rgba(59, 108, 245, 0.22);
+}
+
+.zead-screen-pill {
+  background: rgba(11, 12, 18, 0.8);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  color: #939db2;
+  transition: all 0.15s ease;
+}
+
+.zead-screen-pill:hover {
+  border-color: rgba(59, 108, 245, 0.55);
+  color: #f3f6fc;
+}
+
+.zead-screen-pill--selected {
+  background: rgba(59, 108, 245, 0.2);
+  border-color: rgba(59, 108, 245, 0.85);
+  color: #f3f6fc;
+  box-shadow: 0 4px 14px rgba(59, 108, 245, 0.22);
+}
+
+.zead-show-row {
+  background: rgba(11, 12, 18, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.zead-show-row--selected {
+  background: rgba(59, 108, 245, 0.14);
+  border-color: rgba(203, 178, 121, 0.6);
+}

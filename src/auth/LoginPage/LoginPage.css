@@ -1,0 +1,180 @@
+.zead-login-screen {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  background-color: #0b0c12;
+}
+
+/* Netflix-style angled movie poster wall */
+.zead-poster-backdrop {
+  position: absolute;
+  inset: -12% -10%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.15rem;
+  transform: rotate(-11deg) scale(1.16);
+  opacity: 0.68;
+  pointer-events: none;
+  user-select: none;
+}
+
+.zead-poster-row {
+  display: flex;
+  gap: 1.15rem;
+  width: max-content;
+}
+
+.zead-poster-row--left {
+  animation: zead-drift-left 55s linear infinite;
+}
+
+.zead-poster-row--right {
+  animation: zead-drift-right 62s linear infinite;
+}
+
+@keyframes zead-drift-left {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes zead-drift-right {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.zead-poster-tile {
+  width: 150px;
+  aspect-ratio: 2 / 3;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  border: 1px solid rgba(203, 178, 121, 0.22);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75);
+  background: #121521;
+  flex-shrink: 0;
+}
+
+@media (min-width: 768px) {
+  .zead-poster-tile {
+    width: 185px;
+  }
+}
+
+/* Cinematic obsidian vignette so the login card stays ultra-readable */
+.zead-login-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(11, 12, 18, 0.58) 0%, rgba(11, 12, 18, 0.88) 65%, #0b0c12 100%),
+    linear-gradient(180deg, rgba(11, 12, 18, 0.88) 0%, rgba(11, 12, 18, 0.35) 35%, rgba(11, 12, 18, 0.92) 100%);
+  pointer-events: none;
+}
+
+/* Glassmorphic ZEAD Sign-In Card */
+.zead-login-card {
+  position: relative;
+  overflow: hidden;
+  background: rgba(12, 14, 22, 0.86);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(203, 178, 121, 0.25);
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.82),
+    0 0 40px rgba(59, 108, 245, 0.12);
+}
+
+.zead-login-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #3b6cf5 0%, #cbb279 50%, #3b6cf5 100%);
+}
+
+.zead-login-input {
+  background: rgba(24, 28, 44, 0.92);
+  border: 1px solid rgba(147, 157, 178, 0.25);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.zead-login-input:focus {
+  outline: none;
+  background: rgba(24, 28, 44, 1);
+  border-color: #3b6cf5;
+  box-shadow: 0 0 0 3px rgba(59, 108, 245, 0.24);
+}
+
+.zead-login-submit {
+  background: linear-gradient(135deg, #3b6cf5 0%, #274fd0 100%);
+  box-shadow: 0 12px 26px rgba(59, 108, 245, 0.35);
+  transition: filter 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
+}
+
+.zead-login-submit:hover {
+  filter: brightness(1.09);
+  box-shadow: 0 14px 30px rgba(59, 108, 245, 0.45);
+}
+
+.zead-login-submit:active {
+  transform: translateY(1px);
+}
+
+.zead-code-btn {
+  background: rgba(24, 28, 44, 0.78);
+  border: 1px solid rgba(203, 178, 121, 0.38);
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.zead-code-btn:hover {
+  background: rgba(203, 178, 121, 0.14);
+  border-color: rgba(203, 178, 121, 0.7);
+}
+
+/* Role Level Selector */
+.zead-role-pill {
+  background: rgba(24, 28, 44, 0.72);
+  border: 1px solid rgba(147, 157, 178, 0.22);
+  color: #939db2;
+  transition: all 0.16s ease;
+}
+
+.zead-role-pill:hover {
+  color: #f3f6fc;
+  border-color: rgba(203, 178, 121, 0.45);
+}
+
+.zead-role-pill--active {
+  background: linear-gradient(135deg, rgba(59, 108, 245, 0.28), rgba(203, 178, 121, 0.18));
+  border-color: rgba(203, 178, 121, 0.78);
+  color: #f3f6fc;
+  box-shadow: 0 6px 18px rgba(59, 108, 245, 0.22);
+}
+
+/* Centered & distinct font for New to ZEAD / sign up prompt */
+.zead-signup-prompt {
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+
+.zead-signup-cta {
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  text-transform: lowercase;
+  letter-spacing: 0.03em;
+  color: #cbb279;
+  transition: color 0.16s ease;
+}
+
+.zead-signup-cta:hover {
+  color: #f3f6fc;
+}

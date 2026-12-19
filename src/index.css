@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@theme {
+  --color-zead-bg: #0b0c12;
+  --color-zead-surface: #121521;
+  --color-zead-elevated: #181c2c;
+  --color-zead-ring: #1e2540;
+  --color-zead-blue: #3b6cf5;
+  --color-zead-blue-hover: #5480ff;
+  --color-zead-gold: #cbb279;
+  --color-zead-gold-muted: #9b8656;
+  --color-zead-text: #f3f6fc;
+  --color-zead-muted: #939db2;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-zead-bg);
+    color: var(--color-zead-text);
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+}

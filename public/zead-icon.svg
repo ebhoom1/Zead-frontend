@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0b0c12" />
+  <circle cx="256" cy="256" r="194" fill="none" stroke="#1e2540" stroke-width="4" />
+  <circle cx="256" cy="256" r="146" fill="none" stroke="#181e34" stroke-width="2" />
+  <!-- Top Cobalt Blue Half of Z -->
+  <path d="M142 132 H370 V184 L268 253 H196 L278 184 H142 Z" fill="#3b6cf5" />
+  <!-- Bottom Champagne Gold Half of Z -->
+  <path d="M222 259 H294 L212 328 H370 V380 H142 V328 Z" fill="#cbb279" />
+  <!-- Horizon Gold Line -->
+  <line x1="64" y1="256" x2="448" y2="256" stroke="#cbb279" stroke-width="4" />
+</svg>

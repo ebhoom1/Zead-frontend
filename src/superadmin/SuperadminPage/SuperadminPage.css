@@ -1,0 +1,22 @@
+.zead-super-card {
+  background: rgba(18, 21, 33, 0.94);
+  border: 1px solid rgba(30, 37, 64, 0.95);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+  transition: border-color 0.16s ease;
+}
+
+.zead-super-card:hover {
+  border-color: rgba(203, 178, 121, 0.42);
+}
+
+.zead-super-input {
+  background: rgba(11, 12, 18, 0.85);
+  border: 1px solid rgba(147, 157, 178, 0.25);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.zead-super-input:focus {
+  outline: none;
+  border-color: #cbb279;
+  box-shadow: 0 0 0 3px rgba(203, 178, 121, 0.2);
+}

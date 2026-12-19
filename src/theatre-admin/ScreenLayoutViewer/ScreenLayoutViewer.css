@@ -1,0 +1,33 @@
+.zead-layout-stage {
+  background:
+    radial-gradient(circle at 50% 100%, rgba(59, 108, 245, 0.14), transparent 55%),
+    rgba(11, 12, 18, 0.9);
+  border: 1px solid rgba(30, 37, 64, 0.95);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.48);
+}
+
+.zead-seat-box {
+  width: 28px;
+  height: 28px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid rgba(59, 108, 245, 0.72);
+  color: #dbeafe;
+  background: rgba(59, 108, 245, 0.12);
+  user-select: none;
+}
+
+.zead-screen-trapezoid {
+  width: min(440px, 82%);
+  height: 22px;
+  margin: 0 auto;
+  background: linear-gradient(180deg, rgba(59, 108, 245, 0.32), rgba(59, 108, 245, 0.08));
+  border: 1px solid rgba(59, 108, 245, 0.55);
+  transform: perspective(180px) rotateX(28deg);
+  border-radius: 4px;
+  box-shadow: 0 0 26px rgba(59, 108, 245, 0.3);
+}

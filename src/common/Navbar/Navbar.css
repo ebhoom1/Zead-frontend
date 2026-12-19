@@ -1,0 +1,33 @@
+.zead-navbar {
+  background: rgba(11, 12, 18, 0.84);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(203, 178, 121, 0.24);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+}
+
+.zead-brand-mark {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.75rem;
+  background: radial-gradient(circle at 50% 30%, rgba(59, 108, 245, 0.2), rgba(18, 21, 33, 0.95));
+  border: 1px solid rgba(203, 178, 121, 0.35);
+  box-shadow: 0 0 20px rgba(59, 108, 245, 0.16);
+}
+
+.zead-nav-link {
+  position: relative;
+  transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.zead-nav-link.active::after {
+  content: '';
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.2rem;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #3b6cf5, #cbb279);
+}
