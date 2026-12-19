@@ -1,3 +1,32 @@
+const RAW_API_BASE = import.meta.env.VITE_API_BASE_URL || 'https://zead-backend.onrender.com';
+export const API_BASE_URL = RAW_API_BASE.replace(/\/+$/, '');
+
+export function apiUrl(path) {
+  if (!path) return API_BASE_URL;
+  if (/^https?:\/\//i.test(path)) return path;
+  return `${API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`;
+}
+
+export function resolveMediaUrl(url) {
+  if (!url) return '';
+  if (/^(https?:\/\/|blob:|data:)/i.test(url)) return url;
+  if (url.startsWith('/uploads/')) return apiUrl(url);
+  return url;
+}
+
+function normalizeMediaRecord(record) {
+  if (!record || typeof record !== 'object') return record;
+  return {
+    ...record,
+    adFile: record.adFile
+      ? { ...record.adFile, url: resolveMediaUrl(record.adFile.url) }
+      : record.adFile,
+    certificateFile: record.certificateFile
+      ? { ...record.certificateFile, url: resolveMediaUrl(record.certificateFile.url) }
+      : record.certificateFile
+  };
+}
+
 export const STANDARD_SHOWS = [
   { id: 'morning', label: 'Morning Show', time: '11:30 AM' },
   { id: 'matinee', label: 'Matinee Show', time: '2:30 PM' },
@@ -85,7 +114,7 @@ export function clearUserSession() {
 
 export async function logoutAccount() {
   try {
-    await fetch('/api/auth/logout', { method: 'POST', keepalive: true });
+    await fetch(apiUrl('/api/auth/logout'), { method: 'POST', keepalive: true });
   } catch {
     // ignore network errors on sign out
   }
@@ -100,7 +129,7 @@ function getAuthHeaders(extraHeaders = {}) {
 async function requestJson(url, options = {}) {
   let res;
   try {
-    res = await fetch(url, {
+    res = await fetch(apiUrl(url), {
       ...options,
       headers: getAuthHeaders(options.headers || {})
     });
@@ -145,7 +174,7 @@ export async function fetchAuthenticatedUser() {
   const session = readStoredUser();
   if (!session?.token) return { status: 401, user: null };
 
-  const res = await fetch('/api/auth/me', {
+  const res = await fetch(apiUrl('/api/auth/me'), {
     headers: { Authorization: `Bearer ${session.token}` }
   });
 
@@ -178,7 +207,7 @@ export async function fetchTheatres() {
 export async function fetchAds() {
   try {
     const data = await requestJson('/api/ads');
-    return Array.isArray(data.ads) ? data.ads : [];
+    return Array.isArray(data.ads) ? data.ads.map(normalizeMediaRecord) : [];
   } catch {
     return [];
   }
@@ -195,7 +224,7 @@ export async function uploadAd({ title, duration, description, adFile, certifica
 
   let res;
   try {
-    res = await fetch('/api/ads', {
+    res = await fetch(apiUrl('/api/ads'), {
       method: 'POST',
       headers: getAuthHeaders(),
       body: formData
@@ -215,7 +244,7 @@ export async function uploadAd({ title, duration, description, adFile, certifica
     throw new Error(data?.error || 'Failed to upload ad.');
   }
 
-  return { ad: data.ad, persistedToServer: true };
+  return { ad: normalizeMediaRecord(data.ad), persistedToServer: true };
 }
 
 export async function removeAd(id) {
@@ -225,7 +254,7 @@ export async function removeAd(id) {
 export async function fetchDeals() {
   try {
     const data = await requestJson('/api/deals');
-    return Array.isArray(data.deals) ? data.deals : [];
+    return Array.isArray(data.deals) ? data.deals.map(normalizeMediaRecord) : [];
   } catch {
     return [];
   }
@@ -259,7 +288,7 @@ export async function createTheatreDeals({
     })
   });
 
-  return data.deals;
+  return Array.isArray(data.deals) ? data.deals.map(normalizeMediaRecord) : [];
 }
 
 export async function submitDealBid(
@@ -272,7 +301,7 @@ export async function submitDealBid(
     body: JSON.stringify({ by, amount, showBids, note, acceptCounter })
   });
 
-  return data.deal;
+  return normalizeMediaRecord(data.deal);
 }
 
 export async function respondDeal(dealId, { decision, note }) {
@@ -282,5 +311,5 @@ export async function respondDeal(dealId, { decision, note }) {
     body: JSON.stringify({ decision, note })
   });
 
-  return data.deal;
+  return normalizeMediaRecord(data.deal);
 }
