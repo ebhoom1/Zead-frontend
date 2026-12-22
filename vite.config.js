@@ -7,11 +7,11 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'https://zead-backend.onrender.com',
+        target: 'http://localhost:5001',
         changeOrigin: true
       },
       '/uploads': {
-        target: 'https://zead-backend.onrender.com',
+        target: 'http://localhost:5001',
         changeOrigin: true
       }
     }

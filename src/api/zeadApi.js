@@ -1,4 +1,13 @@
-const RAW_API_BASE = import.meta.env.VITE_API_BASE_URL || 'https://zead-backend.onrender.com';
+const PROD_API_BASE =
+  import.meta.env.VITE_API_BASE_URL || 'https://zead-backend.onrender.com';
+const LOCAL_API_BASE =
+  import.meta.env.VITE_LOCAL_API_BASE_URL || 'http://localhost:5001';
+
+const isLocalHost =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+const RAW_API_BASE = isLocalHost ? LOCAL_API_BASE : PROD_API_BASE;
 export const API_BASE_URL = RAW_API_BASE.replace(/\/+$/, '');
 
 export function apiUrl(path) {
@@ -27,26 +36,9 @@ function normalizeMediaRecord(record) {
   };
 }
 
-export const STANDARD_SHOWS = [
-  { id: 'morning', label: 'Morning Show', time: '11:30 AM' },
-  { id: 'matinee', label: 'Matinee Show', time: '2:30 PM' },
-  { id: 'first', label: 'First Show', time: '6:15 PM' },
-  { id: 'second', label: 'Second Show', time: '9:30 PM' }
-];
+export const STANDARD_SHOWS = [];
 
-export const PARTNER_THEATRES = [
-  { id: 'th-shenoys', name: 'Shenoys', location: 'Kochi • MG Road', screens: 5, basePrice: 15000 },
-  { id: 'th-vanitha', name: 'Vanitha', location: 'Kochi • Edappally', screens: 4, basePrice: 12500 },
-  { id: 'th-evm-fortkochi', name: 'Evm Fortkochi', location: 'Fort Kochi', screens: 2, basePrice: 7500 },
-  { id: 'th-madhurya-fortkochi', name: 'Madhurya Fortkochi', location: 'Fort Kochi', screens: 2, basePrice: 7500 },
-  { id: 'th-central-talkies', name: 'Central Talkies', location: 'Kochi', screens: 2, basePrice: 7500 },
-  { id: 'th-new-central-talkies', name: 'New Central Talkies', location: 'Kochi', screens: 3, basePrice: 10000 },
-  { id: 'th-padma', name: 'Padma', location: 'Kochi • MG Road', screens: 2, basePrice: 8000 },
-  { id: 'th-kavitha', name: 'Kavitha', location: 'Kochi • MG Road', screens: 1, basePrice: 5000 },
-  { id: 'th-pan-cinemas', name: 'Pan Cinemas', location: 'Kochi • Nucleus Mall', screens: 2, basePrice: 8000 },
-  { id: 'th-sarita-cinema', name: 'Sarita Cinema', location: 'Kochi • Banerjee Rd', screens: 1, basePrice: 4800 },
-  { id: 'th-sangeeta-cinema', name: 'Sangeeta Cinema', location: 'Kochi • Banerjee Rd', screens: 1, basePrice: 4800 }
-];
+export const PARTNER_THEATRES = [];
 
 // Clear any legacy dummy fallback caches from earlier sessions
 try {
@@ -162,12 +154,45 @@ async function postAuthRequest(endpoint, body, rememberMe) {
   return data;
 }
 
+export function getUserPortalPath(user) {
+  if (!user) return '/';
+  if (user.role === 'advertiser' && user.id) return `/advertiser/${user.id}`;
+  if (user.role === 'theatre_admin' && user.id) return `/theatre-admin/${user.id}`;
+  if (user.role === 'superadmin') return '/superadmin';
+  if (user.role === 'distributor') return '/distributor';
+  return user.route || '/';
+}
+
 export async function loginAccount({ email, password, role, rememberMe = true }) {
   return postAuthRequest('/api/auth/login', { email, password, role }, rememberMe);
 }
 
-export async function registerAccount({ email, password, role, name = '', rememberMe = true }) {
-  return postAuthRequest('/api/auth/register', { email, password, role, name }, rememberMe);
+export async function registerAccount({
+  email,
+  password,
+  role,
+  name = '',
+  phone = '',
+  theatreName = '',
+  companyName = '',
+  location = '',
+  hasGapHardware = false
+}) {
+  return requestJson('/api/auth/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      email,
+      password,
+      role,
+      name,
+      phone,
+      theatreName,
+      companyName,
+      location,
+      hasGapHardware: role === 'theatre_admin' ? Boolean(hasGapHardware) : false
+    })
+  });
 }
 
 export async function fetchAuthenticatedUser() {
@@ -198,9 +223,9 @@ export async function fetchAuthenticatedUser() {
 export async function fetchTheatres() {
   try {
     const data = await requestJson('/api/theatres');
-    return Array.isArray(data.theatres) ? data.theatres : PARTNER_THEATRES;
+    return Array.isArray(data.theatres) ? data.theatres : [];
   } catch {
-    return PARTNER_THEATRES;
+    return [];
   }
 }
 
@@ -312,4 +337,262 @@ export async function respondDeal(dealId, { decision, note }) {
   });
 
   return normalizeMediaRecord(data.deal);
+}
+
+function buildEmptyTheatreConfig(user) {
+  return {
+    theatreAdminId: user?.id || 'local',
+    theatreId: user?.theatreId || '',
+    theatreName: user?.theatreName || '',
+    screens: [],
+    shows: [],
+    layouts: {},
+    movies: [],
+    updatedAt: new Date().toISOString()
+  };
+}
+
+export async function fetchTheatreConfig() {
+  const user = readStoredUser();
+  const storageKey = `zead_theatre_cfg_${user?.id || 'default'}`;
+
+  try {
+    const data = await requestJson('/api/theatre-config');
+    if (data?.config) {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(data.config));
+      } catch {
+        // ignore storage errors
+      }
+      return data.config;
+    }
+  } catch {
+    // Fallback to user-scoped localStorage if backend route isn't deployed yet
+  }
+
+  try {
+    const raw = localStorage.getItem(storageKey);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // ignore
+  }
+
+  return buildEmptyTheatreConfig(user);
+}
+
+export async function saveTheatreConfig(payload) {
+  const user = readStoredUser();
+  const storageKey = `zead_theatre_cfg_${user?.id || 'default'}`;
+
+  try {
+    const data = await requestJson('/api/theatre-config', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (data?.config) {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(data.config));
+      } catch {
+        // ignore
+      }
+      return data.config;
+    }
+  } catch (err) {
+    if (!/404|Cannot PUT|Cannot connect/i.test(err?.message || '')) {
+      throw err;
+    }
+  }
+
+  const current = await fetchTheatreConfig();
+  const next = {
+    ...current,
+    ...payload,
+    updatedAt: new Date().toISOString()
+  };
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(next));
+  } catch {
+    // ignore
+  }
+  return next;
+}
+
+function buildLocalDefaultGapConfig(user) {
+  return {
+    theatreAdminId: user?.id || 'local',
+    theatreId: user?.theatreId || '',
+    theatreName: user?.theatreName || '',
+    updatedAt: new Date().toISOString(),
+    devices: []
+  };
+}
+
+export async function fetchGapDevices() {
+  const user = readStoredUser();
+  const storageKey = `zead_gap_devices_v2_${user?.id || 'default'}`;
+
+  try {
+    localStorage.removeItem(`zead_gap_devices_${user?.id || 'default'}`);
+  } catch {
+    // ignore
+  }
+
+  try {
+    const data = await requestJson('/api/gap-devices');
+    if (data?.config) {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(data.config));
+      } catch {
+        // ignore storage errors
+      }
+      return data.config;
+    }
+  } catch {
+    // Fallback to user-scoped localStorage if backend doesn't have /api/gap-devices deployed yet
+  }
+
+  try {
+    const raw = localStorage.getItem(storageKey);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // ignore
+  }
+
+  return buildLocalDefaultGapConfig(user);
+}
+
+export async function addGapDeviceConfig(payload) {
+  const user = readStoredUser();
+  const storageKey = `zead_gap_devices_v2_${user?.id || 'default'}`;
+
+  try {
+    const data = await requestJson('/api/gap-devices', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (data?.config) {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(data.config));
+      } catch {
+        // ignore
+      }
+      return data.config;
+    }
+  } catch (err) {
+    if (!/404|Cannot POST|Cannot connect/i.test(err?.message || '')) {
+      throw err;
+    }
+  }
+
+  const currentConfig = await fetchGapDevices();
+  const now = new Date().toISOString();
+  const parsedGb = Number(payload.storageTotalGb || 0);
+  const newDevice = {
+    deviceId: String(payload.deviceId || '').trim(),
+    deviceName: String(payload.deviceName || '').trim() || `${payload.screenName} GAP Device`,
+    screenName: payload.screenName,
+    status: 'Configured',
+    firmware: String(payload.firmware || '').trim(),
+    storageTotalMb: Number.isFinite(parsedGb) && parsedGb > 0 ? Math.round(parsedGb * 1024) : 0,
+    preShowMinutesBefore: Number(payload.preShowMinutesBefore ?? 0),
+    intervalDelaySeconds: Number(payload.intervalDelaySeconds ?? 0),
+    intervalDurationMinutes: Number(payload.intervalDurationMinutes ?? 0),
+    autoPlayPreShow: payload.autoPlayPreShow !== false,
+    autoPlayInterval: payload.autoPlayInterval !== false,
+    lastSyncedAt: ''
+  };
+  const nextConfig = {
+    ...currentConfig,
+    devices: [...(currentConfig.devices || []), newDevice],
+    updatedAt: now
+  };
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(nextConfig));
+  } catch {
+    // ignore
+  }
+  return nextConfig;
+}
+
+export async function updateGapDeviceConfig(deviceId, updates) {
+  const user = readStoredUser();
+  const storageKey = `zead_gap_devices_v2_${user?.id || 'default'}`;
+
+  try {
+    const data = await requestJson(`/api/gap-devices/${encodeURIComponent(deviceId)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(updates)
+    });
+    if (data?.config) {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(data.config));
+      } catch {
+        // ignore
+      }
+      return data.config;
+    }
+  } catch (err) {
+    // Only fall back locally when endpoint isn't available yet (e.g. older deployed server)
+    if (!/404|Cannot PATCH|Cannot connect/i.test(err?.message || '')) {
+      throw err;
+    }
+  }
+
+  const currentConfig = await fetchGapDevices();
+  const now = new Date().toISOString();
+  const nextDevices = (currentConfig.devices || []).map((dev) =>
+    dev.deviceId === deviceId
+      ? {
+          ...dev,
+          ...updates,
+          lastSyncedAt: updates.syncNow ? now : dev.lastSyncedAt || now
+        }
+      : dev
+  );
+  const nextConfig = { ...currentConfig, devices: nextDevices, updatedAt: now };
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(nextConfig));
+  } catch {
+    // ignore
+  }
+  return nextConfig;
+}
+
+export async function deleteGapDeviceConfig(deviceId) {
+  const user = readStoredUser();
+  const storageKey = `zead_gap_devices_v2_${user?.id || 'default'}`;
+
+  try {
+    const data = await requestJson(`/api/gap-devices/${encodeURIComponent(deviceId)}`, {
+      method: 'DELETE'
+    });
+    if (data?.config) {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(data.config));
+      } catch {
+        // ignore
+      }
+      return data.config;
+    }
+  } catch (err) {
+    if (!/404|Cannot DELETE|Cannot connect/i.test(err?.message || '')) {
+      throw err;
+    }
+  }
+
+  const currentConfig = await fetchGapDevices();
+  const nextConfig = {
+    ...currentConfig,
+    devices: (currentConfig.devices || []).filter((d) => d.deviceId !== deviceId),
+    updatedAt: new Date().toISOString()
+  };
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(nextConfig));
+  } catch {
+    // ignore
+  }
+  return nextConfig;
 }

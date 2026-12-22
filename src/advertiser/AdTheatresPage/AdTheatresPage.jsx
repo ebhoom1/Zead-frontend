@@ -8,8 +8,8 @@ import {
   fetchTheatres,
   formatBytes,
   formatCurrency,
-  readStoredUser,
-  STANDARD_SHOWS
+  getUserPortalPath,
+  readStoredUser
 } from '../../api/zeadApi';
 import './AdTheatresPage.css';
 
@@ -17,6 +17,8 @@ export default function AdTheatresPage() {
   const { adId } = useParams();
   const navigate = useNavigate();
   const dropdownRef = useRef(null);
+  const currentUser = readStoredUser();
+  const portalBasePath = getUserPortalPath(currentUser);
 
   const [ads, setAds] = useState([]);
   const [theatres, setTheatres] = useState([]);
@@ -51,7 +53,7 @@ export default function AdTheatresPage() {
       ]);
       if (!ignore) {
         setAds(loadedAds);
-        setTheatres(loadedTheatres);
+        setTheatres(loadedTheatres.filter((th) => th.hasGapHardware !== false));
         setDeals(loadedDeals);
         setLoading(false);
       }
@@ -87,17 +89,32 @@ export default function AdTheatresPage() {
   );
 
   const filteredTheatres = useMemo(() => {
+    const gapTheatres = theatres.filter((th) => th.hasGapHardware !== false);
     const q = theatreSearch.trim().toLowerCase();
-    if (!q) return theatres;
-    return theatres.filter((th) =>
+    if (!q) return gapTheatres;
+    return gapTheatres.filter((th) =>
       `${th.name} ${th.location} ${th.screens}`.toLowerCase().includes(q)
     );
   }, [theatres, theatreSearch]);
 
   const theatreScreensList = useMemo(() => {
     if (!selectedTheatre) return [];
-    return Array.from({ length: selectedTheatre.screens }, (_, i) => `Screen ${i + 1}`);
+    if (Array.isArray(selectedTheatre.screensList) && selectedTheatre.screensList.length > 0) {
+      return selectedTheatre.screensList;
+    }
+    const count = Number(selectedTheatre.screens || 0);
+    return count > 0 ? Array.from({ length: count }, (_, i) => `Screen ${i + 1}`) : [];
   }, [selectedTheatre]);
+
+  const theatreShowsList = useMemo(() => {
+    const allShows = Array.isArray(selectedTheatre?.shows) ? selectedTheatre.shows : [];
+    const firstScreen = theatreScreensList[0] || '';
+    return allShows.filter((s) => {
+      if (!selectedScreens.length) return false;
+      const ownerScreen = s.screenName || firstScreen;
+      return !ownerScreen || selectedScreens.includes(ownerScreen);
+    });
+  }, [selectedTheatre, selectedScreens, theatreScreensList]);
 
   function handleSelectTheatreFromDropdown(theatre) {
     setSelectedTheatreId(theatre.id);
@@ -118,8 +135,13 @@ export default function AdTheatresPage() {
       return;
     }
 
-    // Default to Screen 1 selected (or all screens easily toggleable) and clean show state
-    setSelectedScreens(['Screen 1']);
+    const firstScreen =
+      Array.isArray(theatre.screensList) && theatre.screensList.length > 0
+        ? theatre.screensList[0]
+        : Number(theatre.screens || 0) > 0
+          ? 'Screen 1'
+          : '';
+    setSelectedScreens(firstScreen ? [firstScreen] : []);
     setShowBidsState({});
     setNote('');
   }
@@ -167,9 +189,10 @@ export default function AdTheatresPage() {
 
   function toggleAllShows() {
     setError('');
-    const allSelected = STANDARD_SHOWS.every((s) => showBidsState[s.id]?.selected);
+    if (theatreShowsList.length === 0) return;
+    const allSelected = theatreShowsList.every((s) => showBidsState[s.id]?.selected);
     const next = {};
-    for (const s of STANDARD_SHOWS) {
+    for (const s of theatreShowsList) {
       next[s.id] = {
         selected: !allSelected,
         amount: showBidsState[s.id]?.amount ?? ''
@@ -180,13 +203,15 @@ export default function AdTheatresPage() {
 
   const activeShowBids = useMemo(
     () =>
-      STANDARD_SHOWS.filter((s) => showBidsState[s.id]?.selected).map((s) => ({
-        id: s.id,
-        label: s.label,
-        time: s.time,
-        amount: Number(showBidsState[s.id]?.amount || 0)
-      })),
-    [showBidsState]
+      theatreShowsList
+        .filter((s) => showBidsState[s.id]?.selected)
+        .map((s) => ({
+          id: s.id,
+          label: s.label,
+          time: s.time,
+          amount: Number(showBidsState[s.id]?.amount || 0)
+        })),
+    [theatreShowsList, showBidsState]
   );
 
   const activeTheatreTotal = useMemo(
@@ -290,7 +315,7 @@ export default function AdTheatresPage() {
       });
 
       const grandTotal = finalQueue.reduce((sum, item) => sum + item.total, 0);
-      navigate('/advertiser', {
+      navigate(portalBasePath, {
         state: {
           tab: 'deals',
           feedback: `Placed bid for "${ad.title}" across ${created.length} ${
@@ -305,7 +330,7 @@ export default function AdTheatresPage() {
   }
 
   function handleSelectTab(tab) {
-    navigate('/advertiser', { state: { tab } });
+    navigate(portalBasePath, { state: { tab } });
   }
 
   const existingDealsForAd = useMemo(
@@ -359,7 +384,7 @@ export default function AdTheatresPage() {
           </div>
 
           <Link
-            to="/advertiser"
+            to={portalBasePath}
             className="rounded-xl border border-zead-gold/40 bg-zead-surface px-4 py-2 text-xs font-semibold text-zead-gold transition hover:bg-zead-elevated"
           >
             Back to List Ads
@@ -375,7 +400,7 @@ export default function AdTheatresPage() {
             <div className="zead-adtheatres-card rounded-2xl p-10 text-center">
               <p className="text-sm text-zead-muted">Selected advertisement was not found.</p>
               <Link
-                to="/advertiser"
+                to={portalBasePath}
                 className="zead-upload-submit mt-4 inline-block rounded-xl px-5 py-2.5 text-xs font-semibold text-white"
               >
                 Return to List Ads
@@ -409,7 +434,7 @@ export default function AdTheatresPage() {
               </section>
 
               {error && (
-                <div className="rounded-xl border border-red-500/40 bg-red-500/15 px-4 py-3 text-xs font-medium text-red-200">
+                <div className="rounded-xl border border-red-500/40 bg-red-500/15 px-4 py-3 text-xs font-medium text-red-700">
                   {error}
                 </div>
               )}
@@ -434,7 +459,7 @@ export default function AdTheatresPage() {
                         <span className="text-sm font-bold text-zead-text">
                           {selectedTheatre.name}
                         </span>
-                        <span className="rounded-md border border-zead-blue/40 bg-zead-blue/15 px-2 py-0.5 text-[11px] font-semibold text-blue-200">
+                        <span className="rounded-md border border-zead-blue/40 bg-zead-blue/15 px-2 py-0.5 text-[11px] font-semibold text-blue-700">
                           {selectedTheatre.screens}{' '}
                           {selectedTheatre.screens === 1 ? 'Screen' : 'Screens'}
                         </span>
@@ -508,13 +533,18 @@ export default function AdTheatresPage() {
 
                                 <div className="flex items-center gap-2">
                                   {isQueued && (
-                                    <span className="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                                    <span className="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
                                       Added
                                     </span>
                                   )}
-                                  <span className="rounded-md border border-zead-blue/35 bg-zead-blue/15 px-2 py-0.5 text-[11px] font-semibold text-blue-200">
-                                    {theatre.screens}{' '}
-                                    {theatre.screens === 1 ? 'Screen' : 'Screens'}
+                                  <span className="rounded-md border border-emerald-500/35 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                                    GAP Hardware
+                                  </span>
+                                  <span className="rounded-md border border-zead-blue/35 bg-zead-blue/15 px-2 py-0.5 text-[11px] font-semibold text-blue-700">
+                                    {theatre.screens || 0}{' '}
+                                    {theatre.screens === 1 ? 'Screen' : 'Screens'} •{' '}
+                                    {(theatre.shows || []).length}{' '}
+                                    {(theatre.shows || []).length === 1 ? 'Show' : 'Shows'}
                                   </span>
                                 </div>
                               </button>
@@ -534,78 +564,97 @@ export default function AdTheatresPage() {
                       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <div className="text-xs font-semibold uppercase tracking-wider text-zead-gold">
-                            2. Select Screens in {selectedTheatre.name} ({selectedTheatre.screens}{' '}
-                            {selectedTheatre.screens === 1 ? 'Screen' : 'Screens'})
+                            2. Select Screens in {selectedTheatre.name} ({theatreScreensList.length}{' '}
+                            {theatreScreensList.length === 1 ? 'Screen' : 'Screens'})
                           </div>
                           <p className="mt-0.5 text-xs text-zead-muted">
                             Pick which auditorium screens should run your ad.
                           </p>
                         </div>
 
-                        <button
-                          type="button"
-                          onClick={toggleAllScreens}
-                          className="cursor-pointer rounded-lg border border-zead-blue/40 bg-zead-blue/10 px-3 py-1.5 text-[11px] font-semibold text-blue-200 hover:bg-zead-blue/20"
-                        >
-                          {selectedScreens.length === theatreScreensList.length
-                            ? 'Clear Screens'
-                            : `Select All ${selectedTheatre.screens} Screens`}
-                        </button>
+                        {theatreScreensList.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={toggleAllScreens}
+                            className="cursor-pointer rounded-lg border border-zead-blue/40 bg-zead-blue/10 px-3 py-1.5 text-[11px] font-semibold text-blue-700 hover:bg-zead-blue/20"
+                          >
+                            {selectedScreens.length === theatreScreensList.length
+                              ? 'Clear Screens'
+                              : `Select All ${theatreScreensList.length} Screens`}
+                          </button>
+                        )}
                       </div>
 
-                      <div className="flex flex-wrap gap-2.5">
-                        {theatreScreensList.map((screenName) => {
-                          const active = selectedScreens.includes(screenName);
-                          return (
-                            <button
-                              key={screenName}
-                              type="button"
-                              onClick={() => toggleScreen(screenName)}
-                              className={`zead-screen-pill flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold ${
-                                active ? 'zead-screen-pill--selected' : ''
-                              }`}
-                            >
-                              <span
-                                className={`flex h-4 w-4 items-center justify-center rounded border text-[10px] ${
-                                  active
-                                    ? 'border-zead-blue bg-zead-blue text-white'
-                                    : 'border-zead-muted/40 text-transparent'
+                      {theatreScreensList.length === 0 ? (
+                        <div className="rounded-xl border border-zead-ring bg-zead-bg/60 px-4 py-3 text-xs text-zead-muted">
+                          {selectedTheatre.name} has not added any screens yet. Please pick another
+                          theatre or ask the theatre admin to add screens.
+                        </div>
+                      ) : (
+                        <div className="flex flex-wrap gap-2.5">
+                          {theatreScreensList.map((screenName) => {
+                            const active = selectedScreens.includes(screenName);
+                            return (
+                              <button
+                                key={screenName}
+                                type="button"
+                                onClick={() => toggleScreen(screenName)}
+                                className={`zead-screen-pill flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold ${
+                                  active ? 'zead-screen-pill--selected' : ''
                                 }`}
                               >
-                                ✓
-                              </span>
-                              <span>{screenName}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
+                                <span
+                                  className={`flex h-4 w-4 items-center justify-center rounded border text-[10px] ${
+                                    active
+                                      ? 'border-zead-blue bg-zead-blue text-white'
+                                      : 'border-zead-muted/40 text-transparent'
+                                  }`}
+                                >
+                                  ✓
+                                </span>
+                                <span>{screenName}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
                     </div>
 
-                    {/* 3. 4 Standard Shows + Individual Amount Input */}
+                    {/* 3. Configured Shows + Individual Amount Input */}
                     <div>
                       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <div className="text-xs font-semibold uppercase tracking-wider text-zead-gold">
-                            3. Select Shows & Enter Bid Amount
+                            3. Select Shows &amp; Enter Bid Amount ({theatreShowsList.length}{' '}
+                            {theatreShowsList.length === 1 ? 'Show' : 'Shows'})
                           </div>
                           <p className="mt-0.5 text-xs text-zead-muted">
                             Select a single show or multiple shows and enter your bid amount (₹) per show.
                           </p>
                         </div>
 
-                        <button
-                          type="button"
-                          onClick={toggleAllShows}
-                          className="cursor-pointer rounded-lg border border-zead-gold/40 px-3 py-1.5 text-[11px] font-semibold text-zead-gold hover:bg-zead-gold/15"
-                        >
-                          {STANDARD_SHOWS.every((s) => showBidsState[s.id]?.selected)
-                            ? 'Clear Shows'
-                            : 'Select All 4 Shows'}
-                        </button>
+                        {theatreShowsList.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={toggleAllShows}
+                            className="cursor-pointer rounded-lg border border-zead-gold/40 px-3 py-1.5 text-[11px] font-semibold text-zead-gold hover:bg-zead-gold/15"
+                          >
+                            {theatreShowsList.every((s) => showBidsState[s.id]?.selected)
+                              ? 'Clear Shows'
+                              : `Select All ${theatreShowsList.length} Shows`}
+                          </button>
+                        )}
                       </div>
 
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        {STANDARD_SHOWS.map((show) => {
+                      {theatreShowsList.length === 0 ? (
+                        <div className="rounded-xl border border-zead-ring bg-zead-bg/60 px-4 py-3 text-xs text-zead-muted">
+                          {selectedScreens.length === 0
+                            ? 'Select at least 1 screen above to view its configured show timings.'
+                            : `${selectedTheatre.name} has not added show timings for the selected screen(s) yet.`}
+                        </div>
+                      ) : (
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          {theatreShowsList.map((show) => {
                           const showState = showBidsState[show.id];
                           const isShowSelected = Boolean(showState?.selected);
                           return (
@@ -635,6 +684,7 @@ export default function AdTheatresPage() {
                                   </div>
                                   <div className="text-[11px] font-medium text-zead-gold">
                                     {show.time}
+                                    {show.screenName ? ` • ${show.screenName}` : ''}
                                   </div>
                                 </div>
                               </button>
@@ -655,7 +705,8 @@ export default function AdTheatresPage() {
                             </div>
                           );
                         })}
-                      </div>
+                        </div>
+                      )}
                     </div>
 
                     {/* Note + Add Another Theatre */}
@@ -704,7 +755,7 @@ export default function AdTheatresPage() {
                         <div>
                           <div className="text-sm font-bold text-zead-text">
                             {item.theatre.name}{' '}
-                            <span className="text-xs font-normal text-blue-200">
+                            <span className="text-xs font-normal text-blue-700">
                               ({item.selectedScreens.join(', ')})
                             </span>
                           </div>
@@ -730,7 +781,7 @@ export default function AdTheatresPage() {
                           <button
                             type="button"
                             onClick={() => removeQueuedTheatre(item.theatre.id)}
-                            className="cursor-pointer text-xs font-semibold text-red-300 hover:underline"
+                            className="cursor-pointer text-xs font-semibold text-red-700 hover:underline"
                           >
                             Remove
                           </button>
@@ -750,7 +801,7 @@ export default function AdTheatresPage() {
                     <h3 className="text-sm font-bold uppercase tracking-wider text-zead-gold">
                       Bid Summary
                     </h3>
-                    <span className="rounded-full border border-zead-blue/40 bg-zead-blue/15 px-2.5 py-0.5 text-[11px] font-semibold text-blue-200">
+                    <span className="rounded-full border border-zead-blue/40 bg-zead-blue/15 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700">
                       {combinedTotal.count}{' '}
                       {combinedTotal.count === 1 ? 'Theatre' : 'Theatres'}
                     </span>
@@ -768,7 +819,7 @@ export default function AdTheatresPage() {
                       </div>
 
                       {selectedScreens.length > 0 && (
-                        <div className="text-[11px] text-blue-200">
+                        <div className="text-[11px] text-blue-700">
                           {selectedScreens.join(', ')}
                         </div>
                       )}
@@ -846,10 +897,10 @@ export default function AdTheatresPage() {
                             <span
                               className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                                 deal.status === 'Accepted'
-                                  ? 'border border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                                  ? 'border border-emerald-500/40 bg-emerald-500/15 text-emerald-700'
                                   : deal.status === 'Counter Offer'
                                     ? 'border border-zead-gold/50 bg-zead-gold/15 text-zead-gold'
-                                    : 'border border-zead-blue/40 bg-zead-blue/15 text-blue-200'
+                                    : 'border border-zead-blue/40 bg-zead-blue/15 text-blue-700'
                               }`}
                             >
                               {deal.status}

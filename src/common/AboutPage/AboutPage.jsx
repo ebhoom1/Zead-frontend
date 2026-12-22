@@ -1,10 +1,10 @@
 import './AboutPage.css';
 
 const THEME_TOKENS = [
-  { name: 'Midnight Obsidian', hex: '#0B0C12', role: 'App & PWA background', swatchClass: 'bg-zead-bg border border-zead-ring' },
-  { name: 'Deep Surface', hex: '#121521', role: 'Cards & panels', swatchClass: 'bg-zead-surface border border-zead-ring' },
-  { name: 'Cobalt Blue', hex: '#3B6CF5', role: 'Primary brand & CTAs', swatchClass: 'bg-zead-blue' },
-  { name: 'Champagne Gold', hex: '#CBB279', role: 'Horizon accents & borders', swatchClass: 'bg-zead-gold' }
+  { name: 'Snow Canvas', hex: '#F8FAFC', role: 'App & PWA background', swatchClass: 'bg-zead-bg border border-zead-ring' },
+  { name: 'Pure White', hex: '#FFFFFF', role: 'Cards & panels', swatchClass: 'bg-zead-surface border border-zead-ring' },
+  { name: 'Cobalt Blue', hex: '#2563EB', role: 'Primary brand & CTAs', swatchClass: 'bg-zead-blue' },
+  { name: 'Bronze Gold', hex: '#9A7322', role: 'Horizon accents & borders', swatchClass: 'bg-zead-gold' }
 ];
 
 export default function AboutPage() {

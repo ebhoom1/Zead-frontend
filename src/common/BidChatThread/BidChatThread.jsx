@@ -256,7 +256,7 @@ export default function BidChatThread({
                   <div className="mb-1 flex items-center justify-between gap-3 text-[10px]">
                     <span
                       className={`font-bold ${
-                        entry.by === 'Theatre Admin' ? 'text-zead-gold' : 'text-blue-200'
+                        entry.by === 'Theatre Admin' ? 'text-zead-gold' : 'text-blue-700'
                       }`}
                     >
                       {isSelf ? 'You' : entry.by}
@@ -310,7 +310,7 @@ export default function BidChatThread({
       {!isClosed ? (
         <div className="zead-chat-composer space-y-2.5 p-3">
           {localError && (
-            <div className="rounded-lg border border-red-500/40 bg-red-500/15 px-3 py-1.5 text-[11px] text-red-200">
+            <div className="rounded-lg border border-red-500/40 bg-red-500/15 px-3 py-1.5 text-[11px] text-red-700">
               {localError}
             </div>
           )}
@@ -322,7 +322,7 @@ export default function BidChatThread({
               <button
                 type="button"
                 onClick={() => onAcceptCounter?.(deal)}
-                className="w-full cursor-pointer rounded-xl border border-emerald-500/45 bg-emerald-500/15 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/25"
+                className="w-full cursor-pointer rounded-xl border border-emerald-500/45 bg-emerald-500/15 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-500/25"
               >
                 Accept Counter Bid ({formatCurrency(deal.counterAmount)})
               </button>
@@ -340,7 +340,7 @@ export default function BidChatThread({
               <button
                 type="button"
                 onClick={() => onAdminRespond?.(deal, 'reject')}
-                className="cursor-pointer rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-2 text-xs font-semibold text-red-300 transition hover:bg-red-500/20"
+                className="cursor-pointer rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-500/20"
               >
                 Reject
               </button>
@@ -389,7 +389,7 @@ export default function BidChatThread({
                             {row.amount > 0 ? (
                               <>
                                 Adv:{' '}
-                                <span className="text-blue-200">{formatCurrency(row.amount)}</span>
+                                <span className="text-blue-700">{formatCurrency(row.amount)}</span>
                               </>
                             ) : (
                               'Show bid'

@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { logoutAccount, readStoredUser } from '../../api/zeadApi';
+import { getUserPortalPath, logoutAccount, readStoredUser } from '../../api/zeadApi';
 import './AdvertiserSidebar.css';
 
 export default function AdvertiserSidebar({
@@ -10,8 +10,11 @@ export default function AdvertiserSidebar({
   onCloseMobile
 }) {
   const navigate = useNavigate();
-  const userEmail = readStoredUser()?.email || 'advertiser@zead.io';
-  const avatarInitial = userEmail.charAt(0).toUpperCase();
+  const user = readStoredUser();
+  const userEmail = user?.email || 'advertiser@zead.io';
+  const displayName = user?.name || userEmail;
+  const userPortalPath = getUserPortalPath(user);
+  const avatarInitial = displayName.charAt(0).toUpperCase();
 
   function handleNavClick(tabId) {
     onSelectTab(tabId);
@@ -81,7 +84,7 @@ export default function AdvertiserSidebar({
         {/* Brand Header */}
         <div className="zead-sidebar-brand mb-5 flex items-center justify-between pb-5">
           <Link
-            to="/advertiser"
+            to={userPortalPath}
             onClick={() => handleNavClick('list')}
             className="flex items-center gap-3"
           >
@@ -189,10 +192,14 @@ export default function AdvertiserSidebar({
             </div>
           </div>
           <div className="min-w-0 flex-1">
-            <div className="truncate text-xs font-semibold text-zead-text">{userEmail}</div>
-            <div className="flex items-center gap-1.5 text-[10px] text-zead-gold">
+            <div className="truncate text-xs font-semibold text-zead-text">{displayName}</div>
+            <div className="truncate text-[10px] text-zead-muted">
+              {user?.companyName ? `${user.companyName} • ` : ''}
+              {userEmail}
+            </div>
+            <div className="mt-0.5 flex items-center gap-1.5 text-[10px] text-zead-gold">
               <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              <span>Advertiser Account</span>
+              <span>Advertiser{user?.id ? ` • ${user.id}` : ''}</span>
             </div>
           </div>
         </div>
@@ -223,7 +230,7 @@ export default function AdvertiserSidebar({
       {/* Mobile Drawer */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm lg:hidden"
           onClick={onCloseMobile}
         >
           <aside

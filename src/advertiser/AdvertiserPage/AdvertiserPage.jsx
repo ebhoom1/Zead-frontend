@@ -8,6 +8,8 @@ import {
   formatBytes,
   formatCurrency,
   formatDate,
+  getUserPortalPath,
+  readStoredUser,
   removeAd,
   submitDealBid,
   uploadAd
@@ -58,20 +60,22 @@ function getDealDecisionMeta(deal) {
 
 function dealStatusBadge(status) {
   if (status === 'Accepted') {
-    return 'border border-emerald-500/40 bg-emerald-500/15 text-emerald-300';
+    return 'border border-emerald-500/40 bg-emerald-500/15 text-emerald-700';
   }
   if (status === 'Counter Offer') {
     return 'border border-zead-gold/50 bg-zead-gold/15 text-zead-gold';
   }
   if (status === 'Rejected') {
-    return 'border border-red-500/40 bg-red-500/15 text-red-300';
+    return 'border border-red-500/40 bg-red-500/15 text-red-700';
   }
-  return 'border border-zead-blue/40 bg-zead-blue/15 text-blue-200';
+  return 'border border-zead-blue/40 bg-zead-blue/15 text-blue-700';
 }
 
 export default function AdvertiserPage() {
   const location = useLocation();
   const navigate = useNavigate();
+  const currentUser = readStoredUser();
+  const portalBasePath = getUserPortalPath(currentUser);
 
   const [ads, setAds] = useState([]);
   const [deals, setDeals] = useState([]);
@@ -251,7 +255,7 @@ export default function AdvertiserPage() {
 
       setAds((prev) => [ad, ...prev]);
       resetForm();
-      navigate(`/advertiser/ads/${ad.id}/theatres`);
+      navigate(`${portalBasePath}/ads/${ad.id}/theatres`);
     } catch (err) {
       setFormError(err.message || 'Unable to upload ad');
     } finally {
@@ -428,7 +432,7 @@ export default function AdvertiserPage() {
           {activeTab === 'add' ? (
             <section className="zead-ad-panel max-w-4xl rounded-2xl p-6 sm:p-8">
               {formError && (
-                <div className="mb-5 rounded-xl border border-red-500/40 bg-red-500/15 px-4 py-3 text-xs font-medium text-red-200">
+                <div className="mb-5 rounded-xl border border-red-500/40 bg-red-500/15 px-4 py-3 text-xs font-medium text-red-700">
                   {formError}
                 </div>
               )}
@@ -635,7 +639,7 @@ export default function AdvertiserPage() {
                             <div className="flex flex-wrap items-center gap-2 text-[11px] text-zead-muted">
                               <span>Bid: {formatDate(deal.createdAt)}</span>
                               {acceptedAt && (
-                                <span className="rounded-md border border-emerald-500/35 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                                <span className="rounded-md border border-emerald-500/35 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
                                   Accepted: {formatDate(acceptedAt)}
                                 </span>
                               )}
@@ -648,11 +652,11 @@ export default function AdvertiserPage() {
                           <p className="mt-0.5 text-xs text-zead-gold">
                             {deal.theatreName}{' '}
                             {deal.selectedScreens?.length ? (
-                              <span className="text-blue-200">
+                              <span className="text-blue-700">
                                 ({deal.selectedScreens.join(', ')})
                               </span>
                             ) : deal.theatreScreens ? (
-                              <span className="text-blue-200">({deal.theatreScreens} screens)</span>
+                              <span className="text-blue-700">({deal.theatreScreens} screens)</span>
                             ) : null}{' '}
                             <span className="text-zead-muted">• {deal.theatreLocation}</span>
                           </p>
@@ -665,7 +669,7 @@ export default function AdvertiserPage() {
                                   className="rounded-md border border-zead-gold/35 bg-zead-bg/85 px-2 py-0.5 text-[10px] font-medium text-zead-text"
                                 >
                                   {sb.label} ({sb.time}){' '}
-                                  <strong className="text-blue-200">{formatCurrency(sb.amount)}</strong>
+                                  <strong className="text-blue-700">{formatCurrency(sb.amount)}</strong>
                                   {sb.counterAmount != null && (
                                     <>
                                       {' '}
@@ -825,7 +829,7 @@ export default function AdvertiserPage() {
                     {visibleAds.map((ad) => (
                       <div
                         key={ad.id}
-                        onClick={() => navigate(`/advertiser/ads/${ad.id}/theatres`)}
+                        onClick={() => navigate(`${portalBasePath}/ads/${ad.id}/theatres`)}
                         className="zead-list-row grid cursor-pointer grid-cols-1 items-center gap-4 px-5 py-4 md:grid-cols-12"
                       >
                         <div className="flex min-w-0 items-center gap-3.5 md:col-span-4">
@@ -903,8 +907,8 @@ export default function AdvertiserPage() {
                           <span
                             className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                               ad.status === 'Approved'
-                                ? 'border border-emerald-500/35 bg-emerald-500/15 text-emerald-300'
-                                : 'border border-zead-blue/40 bg-zead-blue/15 text-blue-200'
+                                ? 'border border-emerald-500/35 bg-emerald-500/15 text-emerald-700'
+                                : 'border border-zead-blue/40 bg-zead-blue/15 text-blue-700'
                             }`}
                           >
                             {ad.status === 'Approved' ? 'Approved' : 'Pending'}
@@ -917,7 +921,7 @@ export default function AdvertiserPage() {
                         >
                           <button
                             type="button"
-                            onClick={() => navigate(`/advertiser/ads/${ad.id}/theatres`)}
+                            onClick={() => navigate(`${portalBasePath}/ads/${ad.id}/theatres`)}
                             className="cursor-pointer rounded-lg border border-zead-gold/45 bg-zead-gold/10 px-2.5 py-1 text-[11px] font-semibold text-zead-gold transition hover:bg-zead-gold/20"
                           >
                             Select Theatres{dealCountByAd[ad.id] ? ` (${dealCountByAd[ad.id]})` : ''}
@@ -926,7 +930,7 @@ export default function AdvertiserPage() {
                           <button
                             type="button"
                             onClick={() => setActiveVideoModal(ad)}
-                            className="cursor-pointer rounded-lg border border-zead-blue/45 bg-zead-blue/15 px-2.5 py-1 text-[11px] font-semibold text-blue-200 transition hover:bg-zead-blue/25"
+                            className="cursor-pointer rounded-lg border border-zead-blue/45 bg-zead-blue/15 px-2.5 py-1 text-[11px] font-semibold text-blue-700 transition hover:bg-zead-blue/25"
                           >
                             Play
                           </button>
@@ -952,7 +956,7 @@ export default function AdvertiserPage() {
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteId(ad.id)}
-                              className="cursor-pointer font-semibold text-red-300/80 hover:text-red-300"
+                              className="cursor-pointer font-semibold text-red-600/85 hover:text-red-700"
                             >
                               Delete
                             </button>
@@ -967,7 +971,7 @@ export default function AdvertiserPage() {
                   {visibleAds.map((ad) => (
                     <article
                       key={ad.id}
-                      onClick={() => navigate(`/advertiser/ads/${ad.id}/theatres`)}
+                      onClick={() => navigate(`${portalBasePath}/ads/${ad.id}/theatres`)}
                       className="zead-ad-card flex cursor-pointer flex-col overflow-hidden rounded-2xl"
                     >
                       <div
@@ -1003,8 +1007,8 @@ export default function AdvertiserPage() {
                             <span
                               className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                                 ad.status === 'Approved'
-                                  ? 'border border-emerald-500/35 bg-emerald-500/15 text-emerald-300'
-                                  : 'border border-zead-blue/40 bg-zead-blue/15 text-blue-200'
+                                  ? 'border border-emerald-500/35 bg-emerald-500/15 text-emerald-700'
+                                  : 'border border-zead-blue/40 bg-zead-blue/15 text-blue-700'
                               }`}
                             >
                               {ad.status}
@@ -1061,7 +1065,7 @@ export default function AdvertiserPage() {
 
                           <button
                             type="button"
-                            onClick={() => navigate(`/advertiser/ads/${ad.id}/theatres`)}
+                            onClick={() => navigate(`${portalBasePath}/ads/${ad.id}/theatres`)}
                             className="w-full cursor-pointer rounded-xl border border-zead-gold/45 bg-zead-gold/10 py-2 text-xs font-semibold text-zead-gold transition hover:bg-zead-gold/20"
                           >
                             Select Theatres & Place Bid
@@ -1094,7 +1098,7 @@ export default function AdvertiserPage() {
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(ad.id)}
-                                className="cursor-pointer font-semibold text-red-300/80 hover:text-red-300"
+                                className="cursor-pointer font-semibold text-red-600/85 hover:text-red-700"
                               >
                                 Delete
                               </button>
@@ -1114,7 +1118,7 @@ export default function AdvertiserPage() {
       {/* Deal & Bid Full Details Modal */}
       {activeDeal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm"
           onClick={() => setActiveDealId(null)}
         >
           <div
@@ -1171,9 +1175,9 @@ export default function AdvertiserPage() {
                     <div
                       className={`mt-1 text-xs font-semibold ${
                         activeDeal.status === 'Accepted'
-                          ? 'text-emerald-300'
+                          ? 'text-emerald-700'
                           : activeDeal.status === 'Rejected'
-                            ? 'text-red-300'
+                            ? 'text-red-700'
                             : 'text-zead-gold'
                       }`}
                     >
@@ -1239,7 +1243,7 @@ export default function AdvertiserPage() {
                         adFile: activeDeal.adFile
                       })
                     }
-                    className="cursor-pointer rounded-lg border border-zead-blue/45 bg-zead-blue/15 px-3 py-1.5 text-[11px] font-semibold text-blue-200 transition hover:bg-zead-blue/25"
+                    className="cursor-pointer rounded-lg border border-zead-blue/45 bg-zead-blue/15 px-3 py-1.5 text-[11px] font-semibold text-blue-700 transition hover:bg-zead-blue/25"
                   >
                     Play Ad MP4 ({activeDeal.adFile.originalName})
                   </button>
@@ -1291,7 +1295,7 @@ export default function AdvertiserPage() {
                 <div className="text-[10px] uppercase tracking-wider text-zead-muted">
                   Final Agreed
                 </div>
-                <div className="mt-0.5 text-sm font-bold text-emerald-300">
+                <div className="mt-0.5 text-sm font-bold text-emerald-700">
                   {activeDeal.finalAmount ? formatCurrency(activeDeal.finalAmount) : '—'}
                 </div>
               </div>
@@ -1325,13 +1329,13 @@ export default function AdvertiserPage() {
                               <span className="text-[11px] text-zead-muted">({sb.time})</span>
                             )}
                           </td>
-                          <td className="px-3.5 py-2 font-semibold text-blue-200">
+                          <td className="px-3.5 py-2 font-semibold text-blue-700">
                             {formatCurrency(sb.amount)}
                           </td>
                           <td className="px-3.5 py-2 font-semibold text-zead-gold">
                             {sb.counterAmount != null ? formatCurrency(sb.counterAmount) : '—'}
                           </td>
-                          <td className="px-3.5 py-2 text-right font-bold text-emerald-300">
+                          <td className="px-3.5 py-2 text-right font-bold text-emerald-700">
                             {formatCurrency(latestRate)}
                           </td>
                         </tr>
@@ -1357,7 +1361,7 @@ export default function AdvertiserPage() {
       {/* Video Preview Modal */}
       {activeVideoModal && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm"
           onClick={() => setActiveVideoModal(null)}
         >
           <div
@@ -1413,7 +1417,7 @@ export default function AdvertiserPage() {
       {/* Certificate Viewer Modal */}
       {activeCertificateModal && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm"
           onClick={() => setActiveCertificateModal(null)}
         >
           <div

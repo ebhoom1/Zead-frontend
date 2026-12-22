@@ -1,21 +1,24 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { logoutAccount, readStoredUser } from '../../api/zeadApi';
+import { getUserPortalPath, logoutAccount, readStoredUser } from '../../api/zeadApi';
 import './TheatreAdminSidebar.css';
 
 export default function TheatreAdminSidebar({
   activeTab,
   onSelectTab,
-  counts,
-  mobileOpen,
-  onCloseMobile
+  counts
 }) {
   const navigate = useNavigate();
-  const userEmail = readStoredUser()?.email || 'admin@zead.io';
-  const avatarInitial = userEmail.charAt(0).toUpperCase();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const user = readStoredUser();
+  const userEmail = user?.email || 'admin@zead.io';
+  const theatreLabel = user?.theatreName || 'Theatre';
+  const userPortalPath = getUserPortalPath(user);
+  const avatarInitial = (user?.name || theatreLabel || userEmail).charAt(0).toUpperCase();
 
   function handleNavClick(tabId) {
     onSelectTab(tabId);
-    onCloseMobile?.();
+    setMobileMenuOpen(false);
   }
 
   async function handleSignOut() {
@@ -25,9 +28,21 @@ export default function TheatreAdminSidebar({
 
   const navItems = [
     {
+      id: 'overview',
+      label: 'Overview',
+      count: null,
+      icon: (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className="h-4 w-4">
+          <rect x="3" y="3" width="7" height="9" rx="1.5" />
+          <rect x="14" y="3" width="7" height="5" rx="1.5" />
+          <rect x="14" y="12" width="7" height="9" rx="1.5" />
+          <rect x="3" y="16" width="7" height="5" rx="1.5" />
+        </svg>
+      )
+    },
+    {
       id: 'screens-shows',
       label: 'Screens & Shows',
-      subtitle: 'Shenoys 5 screens & timings',
       count: counts.screens,
       icon: (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className="h-4 w-4">
@@ -37,9 +52,19 @@ export default function TheatreAdminSidebar({
       )
     },
     {
+      id: 'counter-pos',
+      label: 'Counter POS',
+      count: null,
+      icon: (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className="h-4 w-4">
+          <rect x="2" y="4" width="20" height="14" rx="2" />
+          <path d="M6 10h4M6 14h2M14 10h4M8 21h8" />
+        </svg>
+      )
+    },
+    {
       id: 'layouts',
       label: 'Layouts',
-      subtitle: 'Screen & seat maps',
       count: null,
       icon: (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className="h-4 w-4">
@@ -50,21 +75,8 @@ export default function TheatreAdminSidebar({
       )
     },
     {
-      id: 'ad-requests',
-      label: 'Ad Requests',
-      subtitle: 'Bids & deal approvals',
-      count: counts.pendingRequests > 0 ? counts.pendingRequests : counts.totalRequests,
-      highlightCount: counts.pendingRequests > 0,
-      icon: (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className="h-4 w-4">
-          <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-        </svg>
-      )
-    },
-    {
       id: 'movies',
       label: 'Movies',
-      subtitle: 'Now showing & lineup',
       count: counts.movies,
       icon: (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className="h-4 w-4">
@@ -76,7 +88,6 @@ export default function TheatreAdminSidebar({
     {
       id: 'reports',
       label: 'Reports',
-      subtitle: 'Revenue & slot stats',
       count: null,
       icon: (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className="h-4 w-4">
@@ -85,62 +96,39 @@ export default function TheatreAdminSidebar({
           <line x1="6" y1="20" x2="6" y2="14" />
         </svg>
       )
-    },
-    {
-      id: 'logs',
-      label: 'Logs',
-      subtitle: 'Bid & action history',
-      count: counts.logs,
-      icon: (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className="h-4 w-4">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-          <polyline points="14 2 14 8 20 8" />
-          <line x1="8" y1="13" x2="16" y2="13" />
-          <line x1="8" y1="17" x2="13" y2="17" />
-        </svg>
-      )
     }
   ];
 
-  const sidebarContent = (
-    <div className="flex h-full flex-col justify-between px-4 py-5">
-      <div>
-        <div className="zead-admin-brand mb-6 flex items-center justify-between pb-5">
-          <Link
-            to="/theatre-admin"
-            onClick={() => handleNavClick('ad-requests')}
-            className="flex items-center gap-3"
-          >
-            <span className="zead-admin-logo-box flex h-10 w-10 items-center justify-center rounded-xl p-1.5">
-              <img src="/zead-icon.svg" alt="ZEAD logo" className="h-full w-full" />
-            </span>
-            <div className="leading-none">
-              <div className="flex items-center gap-2">
-                <span className="text-lg font-extrabold tracking-widest text-zead-text">ZEAD</span>
-                <span className="rounded bg-zead-blue/20 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-blue-200">
-                  Admin
-                </span>
-              </div>
-              <div className="mt-1 text-[11px] font-medium text-zead-gold">
-                Shenoys • Theatre Admin
-              </div>
+  return (
+    <header className="zead-admin-topbar sticky top-0 z-30 w-full">
+      <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-4 px-4 py-3 lg:px-8">
+        {/* Brand + Theatre Label */}
+        <Link
+          to={userPortalPath}
+          onClick={() => handleNavClick('overview')}
+          className="flex shrink-0 items-center gap-3"
+        >
+          <span className="zead-admin-logo-box flex h-9 w-9 items-center justify-center rounded-xl p-1.5">
+            <img src="/zead-icon.svg" alt="ZEAD logo" className="h-full w-full" />
+          </span>
+          <div className="leading-none">
+            <div className="flex items-center gap-2">
+              <span className="text-base font-extrabold tracking-widest text-zead-text">ZEAD</span>
+              <span className="rounded bg-zead-blue/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-blue-700">
+                Admin
+              </span>
             </div>
-          </Link>
+            <div className="mt-1 text-[11px] font-medium text-zead-gold">
+              {theatreLabel}
+            </div>
+          </div>
+        </Link>
 
-          <button
-            type="button"
-            onClick={onCloseMobile}
-            className="cursor-pointer rounded-lg border border-zead-ring bg-zead-surface px-2.5 py-1 text-xs text-zead-muted lg:hidden"
-          >
-            Close
-          </button>
-        </div>
-
-        <div className="mb-2.5 px-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-zead-muted">
-          Theatre Console
-        </div>
-
-        <nav className="space-y-1.5" aria-label="Theatre Admin Navigation">
+        {/* Horizontal Top Navigation Pills (Desktop) */}
+        <nav
+          className="hidden flex-1 items-center justify-center gap-1.5 overflow-x-auto px-2 lg:flex"
+          aria-label="Theatre Admin Navigation"
+        >
           {navItems.map((item) => {
             const isActive = activeTab === item.id;
             return (
@@ -148,32 +136,20 @@ export default function TheatreAdminSidebar({
                 key={item.id}
                 type="button"
                 onClick={() => handleNavClick(item.id)}
-                className={`zead-admin-item flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2.5 text-left ${
+                className={`zead-admin-item flex shrink-0 cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold ${
                   isActive ? 'zead-admin-item--active' : 'text-zead-muted'
                 }`}
               >
-                <span className="flex items-center gap-3">
-                  <span className="zead-admin-icon-wrap flex h-8 w-8 shrink-0 items-center justify-center rounded-lg">
-                    {item.icon}
-                  </span>
-                  <span className="leading-tight">
-                    <span className="block text-[13px] font-semibold text-inherit">
-                      {item.label}
-                    </span>
-                    <span className="block text-[10px] text-zead-muted/80">
-                      {item.subtitle}
-                    </span>
-                  </span>
+                <span className="zead-admin-icon-wrap flex h-6 w-6 shrink-0 items-center justify-center rounded-md">
+                  {item.icon}
                 </span>
-
+                <span>{item.label}</span>
                 {item.count !== null && (
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                      item.highlightCount
-                        ? 'bg-zead-blue/25 text-blue-200'
-                        : isActive
-                          ? 'bg-zead-gold/20 text-zead-gold'
-                          : 'bg-zead-bg/90 text-zead-muted'
+                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                      isActive
+                        ? 'bg-zead-blue/15 text-blue-700'
+                        : 'bg-zead-elevated text-zead-muted'
                     }`}
                   >
                     {item.count}
@@ -183,55 +159,95 @@ export default function TheatreAdminSidebar({
             );
           })}
         </nav>
-      </div>
 
-      {/* Footer Account Card */}
-      <div className="mt-6 rounded-xl border border-zead-ring bg-zead-surface/90 p-3">
-        <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#cbb279] to-[#3b6cf5] p-[1.5px]">
-            <div className="flex h-full w-full items-center justify-center rounded-full bg-zead-bg text-xs font-bold text-zead-text">
-              {avatarInitial}
+        {/* Right User + Sign Out + Mobile Menu Trigger */}
+        <div className="flex shrink-0 items-center gap-2.5">
+          <div className="hidden items-center gap-2.5 rounded-xl border border-zead-ring bg-zead-bg px-3 py-1.5 sm:flex">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#9a7322] to-[#2563eb] p-[1.5px]">
+              <div className="flex h-full w-full items-center justify-center rounded-full bg-white text-[11px] font-bold text-zead-text">
+                {avatarInitial}
+              </div>
+            </div>
+            <div className="max-w-[140px] leading-tight">
+              <div className="truncate text-xs font-semibold text-zead-text">
+                {user?.name || userEmail}
+              </div>
+              <div className="truncate text-[10px] text-zead-muted">{userEmail}</div>
             </div>
           </div>
-          <div className="min-w-0 flex-1">
-            <div className="truncate text-xs font-semibold text-zead-text">{userEmail}</div>
-            <div className="flex items-center gap-1.5 text-[10px] text-zead-gold">
-              <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              <span>Theatre Admin</span>
-            </div>
-          </div>
-        </div>
 
-        <button
-          type="button"
-          onClick={handleSignOut}
-          className="mt-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-zead-ring bg-zead-bg/80 px-3 py-2 text-xs font-semibold text-zead-muted transition hover:border-zead-gold/45 hover:text-zead-gold"
-        >
-          Sign Out
-        </button>
-      </div>
-    </div>
-  );
-
-  return (
-    <>
-      <aside className="zead-admin-sidebar hidden w-[272px] shrink-0 lg:block">
-        <div className="sticky top-0 h-screen overflow-y-auto">{sidebarContent}</div>
-      </aside>
-
-      {mobileOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm lg:hidden"
-          onClick={onCloseMobile}
-        >
-          <aside
-            className="zead-admin-sidebar h-full w-[272px] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
+          <button
+            type="button"
+            onClick={handleSignOut}
+            className="hidden cursor-pointer rounded-xl border border-zead-ring bg-white px-3 py-2 text-xs font-semibold text-zead-text transition hover:border-zead-gold/55 hover:text-zead-gold sm:inline-flex"
           >
-            {sidebarContent}
-          </aside>
+            Sign Out
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-label="Toggle navigation menu"
+            className="cursor-pointer rounded-xl border border-zead-ring bg-white p-2 text-zead-text lg:hidden"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5">
+              {mobileMenuOpen ? (
+                <path d="M18 6L6 18M6 6l12 12" />
+              ) : (
+                <>
+                  <line x1="3" y1="6" x2="21" y2="6" />
+                  <line x1="3" y1="12" x2="21" y2="12" />
+                  <line x1="3" y1="18" x2="21" y2="18" />
+                </>
+              )}
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile / Tablet Dropdown Menu */}
+      {mobileMenuOpen && (
+        <div className="border-t border-zead-ring bg-white px-4 py-3 lg:hidden">
+          <nav className="grid gap-1.5 sm:grid-cols-2" aria-label="Mobile Theatre Navigation">
+            {navItems.map((item) => {
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleNavClick(item.id)}
+                  className={`zead-admin-item flex cursor-pointer items-center justify-between rounded-xl px-3 py-2.5 text-left text-xs font-semibold ${
+                    isActive ? 'zead-admin-item--active' : 'text-zead-muted'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <span className="zead-admin-icon-wrap flex h-7 w-7 items-center justify-center rounded-lg">
+                      {item.icon}
+                    </span>
+                    <span>{item.label}</span>
+                  </span>
+                  {item.count !== null && (
+                    <span className="rounded-full bg-zead-elevated px-2 py-0.5 text-[10px] font-bold text-zead-text">
+                      {item.count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className="mt-3 flex items-center justify-between border-t border-zead-ring pt-3 sm:hidden">
+            <span className="truncate text-xs font-semibold text-zead-text">{userEmail}</span>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="cursor-pointer rounded-lg border border-zead-ring bg-zead-bg px-3 py-1.5 text-xs font-semibold text-zead-text"
+            >
+              Sign Out
+            </button>
+          </div>
         </div>
       )}
-    </>
+    </header>
   );
 }

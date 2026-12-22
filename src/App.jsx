@@ -15,8 +15,8 @@ function AppLayout() {
     pathname === '/' ||
     pathname === '/login' ||
     pathname.startsWith('/advertiser') ||
-    pathname === '/theatre-admin' ||
-    pathname === '/theatreadmin' ||
+    pathname.startsWith('/theatre-admin') ||
+    pathname.startsWith('/theatreadmin') ||
     pathname === '/superadmin';
 
   if (isFullScreenRoute) {
@@ -25,7 +25,7 @@ function AppLayout() {
         <Route path="/" element={<LoginPage />} />
         <Route path="/login" element={<Navigate to="/" replace />} />
         <Route
-          path="/advertiser"
+          path="/advertiser/:userId"
           element={
             <ProtectedRoute allowedRoles={['advertiser', 'superadmin']}>
               <AdvertiserPage />
@@ -33,7 +33,15 @@ function AppLayout() {
           }
         />
         <Route
-          path="/advertiser/ads/:adId/theatres"
+          path="/advertiser"
+          element={
+            <ProtectedRoute allowedRoles={['advertiser', 'superadmin']} requireUserParam>
+              <AdvertiserPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/advertiser/:userId/ads/:adId/theatres"
           element={
             <ProtectedRoute allowedRoles={['advertiser', 'superadmin']}>
               <AdTheatresPage />
@@ -41,7 +49,15 @@ function AppLayout() {
           }
         />
         <Route
-          path="/theatre-admin"
+          path="/advertiser/ads/:adId/theatres"
+          element={
+            <ProtectedRoute allowedRoles={['advertiser', 'superadmin']} requireUserParam>
+              <AdTheatresPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/theatre-admin/:userId"
           element={
             <ProtectedRoute allowedRoles={['theatre_admin', 'superadmin']}>
               <TheatreAdminPage />
@@ -49,9 +65,17 @@ function AppLayout() {
           }
         />
         <Route
+          path="/theatre-admin"
+          element={
+            <ProtectedRoute allowedRoles={['theatre_admin', 'superadmin']} requireUserParam>
+              <TheatreAdminPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/theatreadmin"
           element={
-            <ProtectedRoute allowedRoles={['theatre_admin', 'superadmin']}>
+            <ProtectedRoute allowedRoles={['theatre_admin', 'superadmin']} requireUserParam>
               <TheatreAdminPage />
             </ProtectedRoute>
           }
@@ -64,6 +88,7 @@ function AppLayout() {
             </ProtectedRoute>
           }
         />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     );
   }

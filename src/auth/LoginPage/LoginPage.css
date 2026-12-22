@@ -2,10 +2,10 @@
   position: relative;
   min-height: 100vh;
   overflow: hidden;
-  background-color: #0b0c12;
+  background-color: #090b10;
 }
 
-/* Netflix-style angled movie poster wall */
+/* Netflix-style angled movie poster wall (subtle dark motion) */
 .zead-poster-backdrop {
   position: absolute;
   inset: -12% -10%;
@@ -14,7 +14,8 @@
   justify-content: center;
   gap: 1.15rem;
   transform: rotate(-11deg) scale(1.16);
-  opacity: 0.68;
+  opacity: 0.72;
+  filter: brightness(0.72) contrast(1.06);
   pointer-events: none;
   user-select: none;
 }
@@ -56,9 +57,9 @@
   aspect-ratio: 2 / 3;
   border-radius: 0.75rem;
   overflow: hidden;
-  border: 1px solid rgba(203, 178, 121, 0.22);
+  border: 1px solid rgba(203, 178, 121, 0.28);
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75);
-  background: #121521;
+  background: #0f172a;
   flex-shrink: 0;
 }
 
@@ -68,26 +69,26 @@
   }
 }
 
-/* Cinematic obsidian vignette so the login card stays ultra-readable */
+/* Darker vignette over moving posters while keeping the white card sharp */
 .zead-login-vignette {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 50% 45%, rgba(11, 12, 18, 0.58) 0%, rgba(11, 12, 18, 0.88) 65%, #0b0c12 100%),
-    linear-gradient(180deg, rgba(11, 12, 18, 0.88) 0%, rgba(11, 12, 18, 0.35) 35%, rgba(11, 12, 18, 0.92) 100%);
+    radial-gradient(circle at 50% 45%, rgba(9, 11, 16, 0.45) 0%, rgba(9, 11, 16, 0.8) 68%, #090b10 100%),
+    linear-gradient(180deg, rgba(9, 11, 16, 0.78) 0%, rgba(9, 11, 16, 0.35) 38%, rgba(9, 11, 16, 0.84) 100%);
   pointer-events: none;
 }
 
-/* Glassmorphic ZEAD Sign-In Card */
+/* Glassmorphic White ZEAD Sign-In Card */
 .zead-login-card {
   position: relative;
   overflow: hidden;
-  background: rgba(12, 14, 22, 0.86);
+  background: rgba(255, 255, 255, 0.97);
   backdrop-filter: blur(20px);
-  border: 1px solid rgba(203, 178, 121, 0.25);
+  border: 1px solid #e2e8f0;
   box-shadow:
-    0 28px 70px rgba(0, 0, 0, 0.82),
-    0 0 40px rgba(59, 108, 245, 0.12);
+    0 28px 70px rgba(0, 0, 0, 0.55),
+    0 0 36px rgba(37, 99, 235, 0.14);
 }
 
 .zead-login-card::before {
@@ -97,31 +98,32 @@
   left: 0;
   right: 0;
   height: 2px;
-  background: linear-gradient(90deg, #3b6cf5 0%, #cbb279 50%, #3b6cf5 100%);
+  background: linear-gradient(90deg, #2563eb 0%, #9a7322 50%, #2563eb 100%);
 }
 
 .zead-login-input {
-  background: rgba(24, 28, 44, 0.92);
-  border: 1px solid rgba(147, 157, 178, 0.25);
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #000000;
   transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
 }
 
 .zead-login-input:focus {
   outline: none;
-  background: rgba(24, 28, 44, 1);
-  border-color: #3b6cf5;
-  box-shadow: 0 0 0 3px rgba(59, 108, 245, 0.24);
+  background: #ffffff;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
 }
 
 .zead-login-submit {
-  background: linear-gradient(135deg, #3b6cf5 0%, #274fd0 100%);
-  box-shadow: 0 12px 26px rgba(59, 108, 245, 0.35);
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.28);
   transition: filter 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
 }
 
 .zead-login-submit:hover {
-  filter: brightness(1.09);
-  box-shadow: 0 14px 30px rgba(59, 108, 245, 0.45);
+  filter: brightness(1.06);
+  box-shadow: 0 12px 28px rgba(37, 99, 235, 0.36);
 }
 
 .zead-login-submit:active {
@@ -129,34 +131,34 @@
 }
 
 .zead-code-btn {
-  background: rgba(24, 28, 44, 0.78);
-  border: 1px solid rgba(203, 178, 121, 0.38);
+  background: #f8fafc;
+  border: 1px solid rgba(154, 115, 34, 0.42);
   transition: background-color 0.16s ease, border-color 0.16s ease;
 }
 
 .zead-code-btn:hover {
-  background: rgba(203, 178, 121, 0.14);
-  border-color: rgba(203, 178, 121, 0.7);
+  background: rgba(154, 115, 34, 0.1);
+  border-color: rgba(154, 115, 34, 0.75);
 }
 
 /* Role Level Selector */
 .zead-role-pill {
-  background: rgba(24, 28, 44, 0.72);
-  border: 1px solid rgba(147, 157, 178, 0.22);
-  color: #939db2;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  color: #000000;
   transition: all 0.16s ease;
 }
 
 .zead-role-pill:hover {
-  color: #f3f6fc;
-  border-color: rgba(203, 178, 121, 0.45);
+  color: #000000;
+  border-color: rgba(154, 115, 34, 0.55);
 }
 
 .zead-role-pill--active {
-  background: linear-gradient(135deg, rgba(59, 108, 245, 0.28), rgba(203, 178, 121, 0.18));
-  border-color: rgba(203, 178, 121, 0.78);
-  color: #f3f6fc;
-  box-shadow: 0 6px 18px rgba(59, 108, 245, 0.22);
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.12), rgba(154, 115, 34, 0.1));
+  border-color: #2563eb;
+  color: #000000;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.14);
 }
 
 /* Centered & distinct font for New to ZEAD / sign up prompt */
@@ -171,10 +173,10 @@
   font-style: italic;
   text-transform: lowercase;
   letter-spacing: 0.03em;
-  color: #cbb279;
+  color: #9a7322;
   transition: color 0.16s ease;
 }
 
 .zead-signup-cta:hover {
-  color: #f3f6fc;
+  color: #2563eb;
 }

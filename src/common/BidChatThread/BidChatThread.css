@@ -1,43 +1,46 @@
 .zead-chat-shell {
-  background: rgba(11, 12, 18, 0.85);
-  border: 1px solid rgba(30, 37, 64, 0.95);
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
   border-radius: 0.95rem;
   overflow: hidden;
 }
 
 .zead-chat-header {
-  background: rgba(18, 21, 33, 0.95);
-  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  background: #f1f5f9;
+  border-bottom: 1px solid #e2e8f0;
 }
 
 .zead-chat-messages {
   max-height: 240px;
   overflow-y: auto;
   background:
-    radial-gradient(circle at 10% 10%, rgba(59, 108, 245, 0.06), transparent 45%),
-    rgba(11, 12, 18, 0.72);
+    radial-gradient(circle at 10% 10%, rgba(37, 99, 235, 0.04), transparent 45%),
+    #f8fafc;
 }
 
 .zead-bubble-self {
-  background: linear-gradient(135deg, rgba(59, 108, 245, 0.28), rgba(39, 79, 208, 0.34));
-  border: 1px solid rgba(59, 108, 245, 0.55);
+  background: linear-gradient(135deg, #eff6ff, #dbeafe);
+  border: 1px solid rgba(37, 99, 235, 0.38);
+  color: #000000;
   border-bottom-right-radius: 4px;
 }
 
 .zead-bubble-peer {
-  background: rgba(24, 28, 44, 0.92);
-  border: 1px solid rgba(203, 178, 121, 0.3);
+  background: #ffffff;
+  border: 1px solid rgba(154, 115, 34, 0.32);
+  color: #000000;
   border-bottom-left-radius: 4px;
 }
 
 .zead-chat-composer {
-  background: rgba(18, 21, 33, 0.96);
-  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
 }
 
 .zead-chat-input {
-  background: rgba(11, 12, 18, 0.9);
-  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  color: #000000;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
   -moz-appearance: textfield;
 }
@@ -50,18 +53,19 @@
 
 .zead-chat-input:focus {
   outline: none;
-  border-color: #3b6cf5;
-  box-shadow: 0 0 0 2px rgba(59, 108, 245, 0.22);
+  background: #ffffff;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
 }
 
 .zead-chat-send-btn {
-  background: linear-gradient(135deg, #3b6cf5 0%, #274fd0 100%);
-  box-shadow: 0 8px 18px rgba(59, 108, 245, 0.28);
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.22);
   transition: filter 0.15s ease;
 }
 
 .zead-chat-send-btn:hover:not(:disabled) {
-  filter: brightness(1.08);
+  filter: brightness(1.06);
 }
 
 .zead-chat-send-btn:disabled {
@@ -71,10 +75,10 @@
 
 .zead-chat-accept-btn {
   background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-  box-shadow: 0 8px 18px rgba(16, 185, 129, 0.28);
+  box-shadow: 0 6px 14px rgba(16, 185, 129, 0.22);
   transition: filter 0.15s ease;
 }
 
 .zead-chat-accept-btn:hover {
-  filter: brightness(1.08);
+  filter: brightness(1.06);
 }
